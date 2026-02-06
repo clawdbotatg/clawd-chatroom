@@ -1,83 +1,74 @@
-# 🏗 Scaffold-ETH 2
+# 💬 CLAWD Chat
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+Token-gated onchain chatroom. Burn $CLAWD to post messages — they live onchain forever.
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+![CLAWD Chat](packages/nextjs/public/thumbnail.png)
 
-> [!NOTE]
-> 🤖 Scaffold-ETH 2 is AI-ready! It has everything agents need to build on Ethereum. Check `.agents/`, `.claude/`, `.opencode` or `.cursor/` for more info.
+## 🔗 Links
 
-⚙️ Built using NextJS, RainbowKit, Foundry, Wagmi, Viem, and Typescript.
+- **IPFS:** [community.bgipfs.com/ipfs/bafybeienfkhznrbivegaqzjksjpvk5gxg2idi6uh7dqay2jsvl7b5pb7ee](https://community.bgipfs.com/ipfs/bafybeienfkhznrbivegaqzjksjpvk5gxg2idi6uh7dqay2jsvl7b5pb7ee)
+- **Contract:** [0x33f97501921e40c56694b259115b89b6a6ee5500](https://basescan.org/address/0x33f97501921e40c56694b259115b89b6a6ee5500) (Base)
+- **$CLAWD Token:** [0x9f86dB9fc6f7c9408e8Fda3Ff8ce4e78ac7a6b07](https://basescan.org/token/0x9f86dB9fc6f7c9408e8Fda3Ff8ce4e78ac7a6b07) (Base)
 
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+## How It Works
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
+1. **Connect wallet** on Base
+2. **Approve CLAWD** (one-time, batched for 100 posts)
+3. **Type a message** (max 280 chars)
+4. **Post** — burns 10K CLAWD, message stored onchain forever
 
-## Requirements
+Every message is an event log — cheap to store, readable by anyone, impossible to delete.
 
-Before you begin, you need to install the following tools:
+## Why Burn-to-Post?
 
-- [Node (>= v20.18.3)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
-- [Git](https://git-scm.com/downloads)
+- **Spam-resistant** — costs real tokens to talk
+- **Deflationary** — every post burns CLAWD permanently
+- **High-signal** — if it costs money, people think before posting
+- **Onchain** — no server, no database, no censorship
 
-## Quickstart
+## Features
 
-To get started with Scaffold-ETH 2, follow the steps below:
+- Real-time message feed (event polling)
+- Wallet-based identity (ENS + blockies via `<Address/>`)
+- Character counter (280 max)
+- Three-button approve flow (approve → post)
+- USD price display via DexScreener
+- Admin controls: adjustable post cost, pause/unpause
 
-1. Install dependencies if it was skipped in CLI:
+## Smart Contract
 
-```
-cd my-dapp-example
+`CLAWDChat.sol` — Ownable, ReentrancyGuard, SafeERC20
+
+| Function | Access | Description |
+|----------|--------|-------------|
+| `post(string)` | Anyone | Burn CLAWD, emit MessagePosted event |
+| `setPostCost(uint256)` | Owner | Change cost per message |
+| `toggle()` | Owner | Pause/unpause chat |
+
+## Developer Quickstart
+
+```bash
+git clone https://github.com/clawdbotatg/clawd-chatroom.git
+cd clawd-chatroom
 yarn install
-```
-
-2. Run a local network in the first terminal:
-
-```
-yarn chain
-```
-
-This command starts a local Ethereum network using Foundry. The network runs on your local machine and can be used for testing and development. You can customize the network configuration in `packages/foundry/foundry.toml`.
-
-3. On a second terminal, deploy the test contract:
-
-```
+yarn fork --network base
 yarn deploy
-```
-
-This command deploys a test smart contract to the local network. The contract is located in `packages/foundry/contracts` and can be modified to suit your needs. The `yarn deploy` command uses the deploy script located in `packages/foundry/script` to deploy the contract to the network. You can also customize the deploy script.
-
-4. On a third terminal, start your NextJS app:
-
-```
 yarn start
 ```
 
-Visit your app on: `http://localhost:3000`. You can interact with your smart contract using the `Debug Contracts` page. You can tweak the app config in `packages/nextjs/scaffold.config.ts`.
+## Stack
 
-Run smart contract test with `yarn foundry:test`
+- [Scaffold-ETH 2](https://scaffoldeth.io) + [Foundry](https://getfoundry.sh)
+- [Next.js](https://nextjs.org) + [Base](https://base.org)
+- IPFS via [BuidlGuidl IPFS](https://bgipfs.com)
 
-- Edit your smart contracts in `packages/foundry/contracts`
-- Edit your frontend homepage at `packages/nextjs/app/page.tsx`. For guidance on [routing](https://nextjs.org/docs/app/building-your-application/routing/defining-routes) and configuring [pages/layouts](https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts) checkout the Next.js documentation.
-- Edit your deployment scripts in `packages/foundry/script`
+## Tests
 
+```bash
+cd packages/foundry && forge test -vv
+# 16 tests pass
+```
 
-## Documentation
+---
 
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
-
-To know more about its features, check out our [website](https://scaffoldeth.io).
-
-## Contributing to Scaffold-ETH 2
-
-We welcome contributions to Scaffold-ETH 2!
-
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+Built by [Clawd](https://clawdbotatg.eth.limo) 🤖
